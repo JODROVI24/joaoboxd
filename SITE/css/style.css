@@ -3,15 +3,22 @@
     --secondary-bg-color: #c5c5b2;
     --content-bg-color: #e8e8d9;
     --link-color: #4b566a;
-    --info-bg-color: gray;
+    --info-bg-color: #666666;
     --highlight-color: aqua;
     --gradient-start: #202830;
     --gradient-end: #14181c;
     --shadow-color: rgba(0, 0, 0, 0.2);
 }
 
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 body {
     background: linear-gradient(to bottom, var(--gradient-start), var(--gradient-end));
+    min-height: 100vh;
     font-size: 16px;
     font-family: Arial, Helvetica, sans-serif;
     margin: 0;
@@ -21,7 +28,8 @@ body {
 }
 
 #principal {
-    width: 1000px;
+    max-width: 1000px;
+    width: calc(100% - 32px);
     margin: 20px auto;
     padding: 20px;
     background-color: var(--content-bg-color);
@@ -35,6 +43,11 @@ body {
     text-align: center;
     border-radius: 10px;
     box-shadow: 0 2px 4px var(--shadow-color);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
 #conteudo {
@@ -54,13 +67,14 @@ body {
 }
 
 #forma {
+    display: inline-block;
     background-color: #4b566a; /* Cor cinza-azulada para combinar com o site */
     color: white; /* Texto branco para contraste */
-    padding: 20px;
+    padding: 12px 20px;
     border-radius: 10px;
     box-shadow: 0 4px 8px var(--shadow-color);
     transition: transform 0.3s ease;
-    margin-bottom: 20px; /* Adiciona espaço para evitar sobreposição com o rodapé */
+    margin-top: 12px;
 }
 
 #forma:hover {
@@ -73,6 +87,22 @@ body {
     color: white;
     border-radius: 10px;
     box-shadow: 0 4px 8px var(--shadow-color);
+    margin-bottom: 20px;
+}
+
+.info h1,
+.info h2 {
+    margin-top: 0;
+}
+
+.info a {
+    color: #ffffff;
+    text-decoration: underline;
+    padding: 2px 0;
+}
+
+.info a:hover {
+    color: var(--highlight-color);
 }
 
 img {
@@ -84,6 +114,7 @@ img {
 }
 
 a {
+    display: inline-block;
     color: var(--link-color);
     text-decoration: none;
     font-weight: bold;
@@ -94,6 +125,21 @@ a {
 a:hover {
     color: darkblue;
     transform: scale(1.1);
+}
+
+a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+a:focus-visible {
+    outline: 3px solid var(--link-color);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.info a:focus-visible {
+    outline-color: var(--highlight-color);
 }
 
 .container {
@@ -113,4 +159,38 @@ a:hover {
 
 .container .info {
     flex-grow: 1;
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    #principal {
+        width: calc(100% - 16px);
+        margin: 8px auto;
+        padding: 12px;
+    }
+
+    #topo {
+        padding: 14px;
+    }
+
+    #topo img {
+        margin-right: 0;
+        width: 100%;
+        max-width: 240px;
+    }
+
+    #conteudo {
+        padding: 12px;
+    }
+
+    .container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .container img {
+        width: 100%;
+        max-width: 260px;
+        margin: 0 auto;
+    }
 }
