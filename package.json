@@ -1,0 +1,10 @@
+{
+  "name": "joaoboxd",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Projeto inspirado no visual do Letterboxd em HTML, CSS e JS puro",
+  "scripts": {
+    "test": "node --test tests/site.test.mjs"
+  }
+}

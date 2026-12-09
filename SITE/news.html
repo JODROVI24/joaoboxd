@@ -4,16 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Notícias - Letterboxd</title>
+    <meta name="description" content="Últimas matérias, entrevistas e novidades do Journal do Letterboxd e do cinema mundial.">
+    <meta property="og:title" content="Notícias - Letterboxd">
+    <meta property="og:description" content="Fique por dentro das últimas atualizações, entrevistas e artigos de cinema.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <link rel="icon" type="image/png" href="./image/letterboxd-removebg-preview.png">
     <link rel="stylesheet" type="text/css" href="./css/style.css">
+    <script defer src="./js/main.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
 <div id="principal">
     <header>
         <nav id="topo" aria-label="Navegação principal">
             <img src="./image/letterboxd-removebg-preview.png" alt="Logo Letterboxd" title="LETTERBOXD">
-            <a href="index.html">HOME</a> |
-            <a href="assinaturas.html">ASSINATURAS</a> |
-            <a href="news.html" aria-current="page">NOTÍCIAS</a>
+            <ul class="nav-list">
+                <li><a href="index.html">HOME</a></li>
+                <li><a href="assinaturas.html">ASSINATURAS</a></li>
+                <li><a href="news.html" aria-current="page">NOTÍCIAS</a></li>
+            </ul>
         </nav>
     </header>
     <main id="conteudo">
@@ -21,8 +31,13 @@
             <h1>Notícias</h1>
             <p>Fique por dentro das últimas atualizações e novidades do Letterboxd (e cinema mundial).</p>
         </article>
+        <div class="news-filter-bar">
+            <label for="news-filter">Filtrar notícias:</label>
+            <input type="search" id="news-filter" placeholder="Buscar por título, filme ou autor..." autocomplete="off">
+            <span id="news-filter-count" aria-live="polite">3 artigos exibidos</span>
+        </div>
         <div class="container">
-            <img src="./image/jornal1.jpg" alt="Cena relacionada ao artigo Double Exposure" title="NOTÍCIAS">
+            <img src="./image/jornal1.jpg" alt="Cena relacionada ao artigo Double Exposure" loading="lazy">
             <article class="info">
                 <h2>Double Exposure</h2>
                 <p>Com "Sinners" cravando suas gêmeas idênticas presas nos amantes de cinema, Katie Rife reúne vinte dos melhores duplos de desempenho no cinema, de irmãs silenciosas da década de 1920 a irmãos briguentos dos dias atuais (dois Nicolas Cages!).</p>
@@ -30,7 +45,7 @@
             </article>
         </div>
         <div class="container">
-            <img src="./image/jornal2.jpg" alt="Imagem do artigo Body of Work sobre David Cronenberg" title="NOTÍCIAS">
+            <img src="./image/jornal2.jpg" alt="Imagem do artigo Body of Work sobre David Cronenberg" loading="lazy">
             <article class="info">
                 <h2>Body of Work</h2>
                 <p>Com The Shrouds agora nos cinemas, David Cronenberg conversa com Mia Lee Vicino sobre fazer carreira com corpos e criaturas, humor (e "terror de buraco") como ferramenta de sobrevivência, e por que acredita que todos os seus filmes são comédias românticas.</p>
@@ -38,13 +53,14 @@
             </article>
         </div>
         <div class="container">
-            <img src="./image/jornal3.jpg" alt="Imagem do artigo Rainhas Malvadas e Grandes Lobos Maus" title="NOTÍCIAS">
+            <img src="./image/jornal3.jpg" alt="Imagem do artigo Rainhas Malvadas e Grandes Lobos Maus" loading="lazy">
             <article class="info">
                 <h2>Rainhas Malvadas e Grandes Lobos Maus</h2>
                 <p>Enquanto o conto de fadas sombrio <em>The Ugly Stepsister</em> de Emilie Blichfeldt encanta os membros do Letterboxd, Katie Rife folheia as páginas do gênero de livros de histórias e seu impacto no terror, de diabinhos barulhentos a espíritos ciumentos.</p>
                 <a href="https://letterboxd.com/journal/dark-fairy-tales-horror-movies-the-ugly-stepsister/" target="_blank" rel="noopener noreferrer">Ler artigo sobre contos sombrios no Letterboxd</a>
             </article>
         </div>
+        <p id="news-empty-state" class="info news-empty" hidden>Nenhuma notícia encontrada para o filtro informado.</p>
     </main>
     <footer id="rodape">
         <div>Todos os direitos reservados</div>

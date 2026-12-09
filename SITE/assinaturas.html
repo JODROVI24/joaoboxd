@@ -4,45 +4,61 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Assinaturas - Letterboxd</title>
+    <meta name="description" content="Compare os planos Gratuito, Letterboxd Pro e Patron para acompanhar estatísticas, filtros personalizados e recursos exclusivos.">
+    <meta property="og:title" content="Assinaturas - Letterboxd">
+    <meta property="og:description" content="Descubra os planos Gratuito, Pro e Patron do Letterboxd.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <link rel="icon" type="image/png" href="./image/letterboxd-removebg-preview.png">
     <link rel="stylesheet" type="text/css" href="./css/style.css">
+    <script defer src="./js/main.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
 <div id="principal">
     <header>
         <nav id="topo" aria-label="Navegação principal">
             <img src="./image/letterboxd-removebg-preview.png" alt="Logo Letterboxd" title="LETTERBOXD">
-            <a href="index.html">HOME</a> |
-            <a href="assinaturas.html" aria-current="page">ASSINATURAS</a> |
-            <a href="news.html">NOTÍCIAS</a>
+            <ul class="nav-list">
+                <li><a href="index.html">HOME</a></li>
+                <li><a href="assinaturas.html" aria-current="page">ASSINATURAS</a></li>
+                <li><a href="news.html">NOTÍCIAS</a></li>
+            </ul>
         </nav>
     </header>
     <main id="conteudo">
         <article class="info">
             <h1>Assinaturas do Letterboxd</h1>
             <p>Descubra os benefícios de se tornar um membro Pro ou Patron do Letterboxd e aproveite ao máximo sua experiência cinematográfica.</p>
+            <div class="billing-toggle" role="group" aria-label="Periodicidade de cobrança">
+                <span class="billing-label">Exibir preços:</span>
+                <button type="button" class="billing-btn" data-billing="annual" aria-pressed="true">Anual</button>
+                <button type="button" class="billing-btn" data-billing="monthly" aria-pressed="false">Mensal</button>
+                <span id="billing-status" class="sr-only" aria-live="polite">Preços exibidos na cobrança anual.</span>
+            </div>
         </article>
         <div class="container">
-            <img src="./image/pro.png" alt="Assinatura Pro" title="Assinatura Pro">
+            <img src="./image/pro.png" alt="Assinatura Pro" loading="lazy">
             <article class="info">
                 <h2>Letterboxd Pro</h2>
                 <p>Com o Letterboxd Pro, você pode aproveitar recursos avançados, como estatísticas detalhadas de visualização, filtros personalizados e integração com serviços de streaming. Ideal para cinéfilos que desejam explorar mais profundamente seus hábitos de assistir filmes.</p>
-                <p><strong>Preço:</strong> R$49/ano</p>
+                <p><strong>Preço:</strong> <span data-plan-price data-price-annual="R$49/ano" data-price-monthly="R$5,90/mês">R$49/ano</span></p>
             </article>
         </div>
         <div class="container">
-            <img src="./image/patron.png" alt="Assinatura Patron" title="Assinatura Patron">
+            <img src="./image/patron.png" alt="Assinatura Patron" loading="lazy">
             <article class="info">
                 <h2>Letterboxd Patron</h2>
                 <p>O Letterboxd Patron inclui todos os benefícios do Pro, além de um ícone exclusivo no seu perfil, suporte prioritário e a possibilidade de personalizar o cabeçalho do seu perfil. Perfeito para quem deseja apoiar ainda mais a plataforma.</p>
-                <p><strong>Preço:</strong> R$129/ano</p>
+                <p><strong>Preço:</strong> <span data-plan-price data-price-annual="R$129/ano" data-price-monthly="R$14,90/mês">R$129/ano</span></p>
             </article>
         </div>
         <div class="container">
-            <img src="./image/free.png" alt="Conta Gratuita" title="Conta Gratuita">
+            <img src="./image/free.png" alt="Conta Gratuita" loading="lazy">
             <article class="info">
                 <h2>Conta Gratuita</h2>
                 <p>Com uma conta gratuita, você pode registrar filmes, criar listas e interagir com a comunidade. É uma ótima maneira de começar sua jornada no Letterboxd sem nenhum custo.</p>
-                <p><strong>Preço:</strong> Gratuito</p>
+                <p><strong>Preço:</strong> <span data-plan-price data-price-annual="Gratuito" data-price-monthly="Gratuito">Gratuito</span></p>
             </article>
         </div>
     </main>

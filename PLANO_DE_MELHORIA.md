@@ -54,3 +54,11 @@ Este documento apresenta uma análise técnica dos arquivos em `SITE/` (`index.h
      - Filtro rápido de notícias em `news.html` ou alternância mensal/anual de preços em `assinaturas.html`.
 8. **Qualidade Contínua**
    - Adicionar scripts de validação (HTMLHint / Stylelint / Prettier) via `package.json` para manter padrões consistentes.
+
+---
+
+## Status de Implementação
+
+- **P0 & P1 (Responsividade, Contraste, Landmarks, Links e `<em>`)**: Concluído.
+- **P2 (Variáveis CSS completas, `<ul class="nav-list">` sem separadores `|`, metadados/OG/favicon, correção da imagem duplicada `welcome-markfilm-DHa09wHo.jpg`, `skip-link` e `prefers-reduced-motion`)**: Concluído.
+- **P3 (Interatividade progressiva em `SITE/js/main.js` — alternância Anual/Mensal em `assinaturas.html` e filtro em tempo real em `news.html` — além de suíte `node --test` em `tests/site.test.mjs` via `package.json` e `README.md`)**: Concluído.
