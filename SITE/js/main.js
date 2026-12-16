@@ -82,6 +82,38 @@
         });
     }
 
+    function initMobileNav(doc) {
+        var toggle = doc.querySelector('.nav-toggle');
+        var menu = doc.getElementById('nav-menu');
+        if (doc.documentElement && doc.documentElement.classList) {
+            doc.documentElement.classList.add('js-ready');
+        }
+        if (!toggle || !menu) {
+            return;
+        }
+
+        function setOpen(open) {
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (menu.classList) {
+                menu.classList.toggle('is-open', open);
+            }
+        }
+
+        toggle.addEventListener('click', function () {
+            var isOpen = toggle.getAttribute('aria-expanded') === 'true';
+            setOpen(!isOpen);
+        });
+
+        doc.addEventListener('keydown', function (event) {
+            if (event && event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+                setOpen(false);
+                if (typeof toggle.focus === 'function') {
+                    toggle.focus();
+                }
+            }
+        });
+    }
+
     function initNewsFilter(doc) {
         var input = doc.getElementById('news-filter');
         if (!input) {
@@ -90,6 +122,7 @@
         var cards = Array.prototype.slice.call(doc.querySelectorAll('#conteudo .container'));
         var countNode = doc.getElementById('news-filter-count');
         var emptyNode = doc.getElementById('news-empty-state');
+        var clearBtn = doc.getElementById('news-filter-clear');
 
         function applyFilter() {
             var records = cards.map(function (card) {
@@ -106,6 +139,9 @@
                 }
             });
 
+            if (clearBtn) {
+                clearBtn.hidden = !String(input.value || '').trim();
+            }
             if (countNode) {
                 countNode.textContent =
                     visibleCount === 1
@@ -118,12 +154,28 @@
         }
 
         input.addEventListener('input', applyFilter);
+        input.addEventListener('keydown', function (event) {
+            if (event && event.key === 'Escape' && input.value) {
+                input.value = '';
+                applyFilter();
+            }
+        });
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                input.value = '';
+                applyFilter();
+                if (typeof input.focus === 'function') {
+                    input.focus();
+                }
+            });
+        }
     }
 
     function initAll() {
         if (typeof document === 'undefined') {
             return;
         }
+        initMobileNav(document);
         initBillingToggle(document);
         initNewsFilter(document);
     }
@@ -132,6 +184,7 @@
         normalizeSearchText: normalizeSearchText,
         filterNewsRecords: filterNewsRecords,
         getPlanPriceText: getPlanPriceText,
+        initMobileNav: initMobileNav,
         initBillingToggle: initBillingToggle,
         initNewsFilter: initNewsFilter,
         initAll: initAll,

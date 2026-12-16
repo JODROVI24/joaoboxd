@@ -24,7 +24,7 @@ test('All HTML pages satisfy semantic, accessibility, metadata, and link integri
     assert.match(html, /<meta\s+name="description"\s+content="[^"]{20,}"/i, `${page.file}: missing description`);
     assert.match(html, /<link\s+rel="icon"/i, `${page.file}: missing favicon`);
     assert.match(html, /<a\s+class="skip-link"\s+href="#conteudo">/i, `${page.file}: missing skip link`);
-    assert.match(html, /<header>[\s\S]*<nav\s+id="topo"[\s\S]*<ul\s+class="nav-list">/i, `${page.file}: missing semantic nav list`);
+    assert.match(html, /<header>[\s\S]*<nav\s+id="topo"[\s\S]*<button[^>]*class="nav-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="nav-menu"[\s\S]*<ul\s+class="nav-list"\s+id="nav-menu">/i, `${page.file}: missing semantic nav list or mobile toggle button`);
     assert.match(html, /<main\s+id="conteudo">/i, `${page.file}: missing main landmark`);
     assert.match(html, /<footer\s+id="rodape">/i, `${page.file}: missing footer landmark`);
 
@@ -88,4 +88,162 @@ test('SITE/js/main.js helpers filter news accent-insensitively and resolve billi
 
   assert.equal(ui.getPlanPriceText({ priceAnnual: 'R$49/ano', priceMonthly: 'R$5,90/mês' }, 'annual'), 'R$49/ano');
   assert.equal(ui.getPlanPriceText({ priceAnnual: 'R$49/ano', priceMonthly: 'R$5,90/mês' }, 'monthly'), 'R$5,90/mês');
+});
+
+function parseRootTokens(css) {
+  const rootMatch = css.match(/:root\s*\{([\s\S]*?)\}/);
+  assert.ok(rootMatch, 'Expected :root block in stylesheet');
+  const tokens = {};
+  for (const m of rootMatch[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+    tokens[m[1]] = m[2].trim();
+  }
+  return tokens;
+}
+
+function colorToRgb(raw) {
+  const named = { aqua: '#00ffff', white: '#ffffff', black: '#000000' };
+  const hex = (named[raw.toLowerCase()] || raw).trim();
+  const match = hex.match(/^#([0-9a-f]{6})$/i);
+  assert.ok(match, `Unsupported CSS color format in test: ${raw}`);
+  const val = parseInt(match[1], 16);
+  return [(val >> 16) & 255, (val >> 8) & 255, val & 255];
+}
+
+function relativeLuminance(rgb) {
+  const linear = rgb.map((c) => {
+    const srgb = c / 255;
+    return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(fg, bg) {
+  const l1 = relativeLuminance(colorToRgb(fg));
+  const l2 = relativeLuminance(colorToRgb(bg));
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+test('SITE/css/style.css theme tokens meet WCAG 2.1 AA (>= 4.5:1) contrast pairs', () => {
+  const css = fs.readFileSync(path.join(SITE_DIR, 'css', 'style.css'), 'utf8');
+  const tokens = parseRootTokens(css);
+
+  const pairs = [
+    ['--link-color', '--secondary-bg-color'],
+    ['--link-hover-color', '--secondary-bg-color'],
+    ['--text-light', '--info-bg-color'],
+    ['--text-light', '--button-active-bg'],
+    ['--text-light', '--accent-bg'],
+    ['--text-light', '--footer-bg-color'],
+    ['--highlight-color', '--footer-bg-color'],
+  ];
+
+  for (const [fgToken, bgToken] of pairs) {
+    const ratio = contrastRatio(tokens[fgToken], tokens[bgToken]);
+    assert.ok(
+      ratio >= 4.5,
+      `Contrast ${fgToken} (${tokens[fgToken]}) on ${bgToken} (${tokens[bgToken]}) is ${ratio.toFixed(2)}:1 (< 4.5:1)`
+    );
+  }
+});
+
+test('SITE/js/main.js wires mobile nav toggle and news filter clear/Escape controls', () => {
+  const newsHtml = fs.readFileSync(path.join(SITE_DIR, 'news.html'), 'utf8');
+  assert.match(newsHtml, /<button[^>]*id="news-filter-clear"[^>]*hidden/i);
+
+  const jsCode = fs.readFileSync(path.join(SITE_DIR, 'js', 'main.js'), 'utf8');
+  const sandbox = { globalThis: {} };
+  vm.runInNewContext(jsCode, sandbox);
+  const ui = sandbox.globalThis.JoaoboxdUI;
+
+  function makeEl(initial = {}) {
+    const listeners = {};
+    const attrs = { ...(initial.attrs || {}) };
+    const classes = new Set();
+    return {
+      value: initial.value ?? '',
+      hidden: Boolean(initial.hidden),
+      textContent: initial.textContent ?? '',
+      focused: false,
+      attrs,
+      classList: {
+        add: (c) => classes.add(c),
+        toggle: (c, force) => (force === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : force ? classes.add(c) : classes.delete(c)),
+        contains: (c) => classes.has(c),
+      },
+      getAttribute: (k) => (k in attrs ? attrs[k] : null),
+      setAttribute: (k, v) => { attrs[k] = String(v); },
+      addEventListener: (type, fn) => {
+        listeners[type] = listeners[type] || [];
+        listeners[type].push(fn);
+      },
+      dispatch: (type, event = {}) => {
+        for (const fn of listeners[type] || []) fn(event);
+      },
+      focus() { this.focused = true; },
+    };
+  }
+
+  const rootEl = makeEl();
+  const toggleBtn = makeEl({ attrs: { 'aria-expanded': 'false' } });
+  const navMenu = makeEl();
+  const filterInput = makeEl();
+  const clearBtn = makeEl({ hidden: true });
+  const countNode = makeEl();
+  const emptyNode = makeEl({ hidden: true });
+  const cards = [
+    makeEl({ textContent: 'Double Exposure Sinners' }),
+    makeEl({ textContent: 'David Cronenberg Shrouds' }),
+  ];
+
+  const docListeners = {};
+  const fakeDoc = {
+    documentElement: rootEl,
+    querySelector: (sel) => (sel === '.nav-toggle' ? toggleBtn : null),
+    querySelectorAll: (sel) => (sel === '#conteudo .container' ? cards : []),
+    getElementById: (id) => ({
+      'nav-menu': navMenu,
+      'news-filter': filterInput,
+      'news-filter-clear': clearBtn,
+      'news-filter-count': countNode,
+      'news-empty-state': emptyNode,
+    })[id] || null,
+    addEventListener: (type, fn) => {
+      docListeners[type] = docListeners[type] || [];
+      docListeners[type].push(fn);
+    },
+  };
+
+  ui.initMobileNav(fakeDoc);
+  assert.equal(rootEl.classList.contains('js-ready'), true);
+  toggleBtn.dispatch('click');
+  assert.equal(toggleBtn.getAttribute('aria-expanded'), 'true');
+  assert.equal(navMenu.classList.contains('is-open'), true);
+
+  for (const fn of docListeners.keydown || []) fn({ key: 'Escape' });
+  assert.equal(toggleBtn.getAttribute('aria-expanded'), 'false');
+  assert.equal(navMenu.classList.contains('is-open'), false);
+  assert.equal(toggleBtn.focused, true);
+
+  ui.initNewsFilter(fakeDoc);
+  filterInput.value = 'cronenberg';
+  filterInput.dispatch('input');
+  assert.equal(clearBtn.hidden, false);
+  assert.equal(cards[0].hidden, true);
+  assert.equal(cards[1].hidden, false);
+  assert.equal(countNode.textContent, '1 artigo exibido');
+
+  filterInput.dispatch('keydown', { key: 'Escape' });
+  assert.equal(filterInput.value, '');
+  assert.equal(clearBtn.hidden, true);
+  assert.equal(countNode.textContent, '2 artigos exibidos');
+
+  filterInput.value = 'inexistente';
+  filterInput.dispatch('input');
+  assert.equal(emptyNode.hidden, false);
+  clearBtn.dispatch('click');
+  assert.equal(filterInput.value, '');
+  assert.equal(filterInput.focused, true);
+  assert.equal(emptyNode.hidden, true);
 });

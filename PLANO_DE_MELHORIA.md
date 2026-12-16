@@ -61,4 +61,8 @@ Este documento apresenta uma análise técnica dos arquivos em `SITE/` (`index.h
 
 - **P0 & P1 (Responsividade, Contraste, Landmarks, Links e `<em>`)**: Concluído.
 - **P2 (Variáveis CSS completas, `<ul class="nav-list">` sem separadores `|`, metadados/OG/favicon, correção da imagem duplicada `welcome-markfilm-DHa09wHo.jpg`, `skip-link` e `prefers-reduced-motion`)**: Concluído.
-- **P3 (Interatividade progressiva em `SITE/js/main.js` — alternância Anual/Mensal em `assinaturas.html` e filtro em tempo real em `news.html` — além de suíte `node --test` em `tests/site.test.mjs` via `package.json` e `README.md`)**: Concluído.
+- **P3 (Interatividade progressiva em `SITE/js/main.js` — alternância Anual/Mensal em `assinaturas.html`, filtro em tempo real em `news.html` — além de suíte `node --test` em `tests/site.test.mjs` via `package.json` e `README.md`)**: Concluído.
+- **Rodada 2026-12-16 (WCAG AA & Navegação Mobile Retrátil)**:
+  - Ajustado `--link-color` / `--button-active-bg` para `#384355`, elevando o contraste sobre `#c5c5b2` para acima de 5,6:1 (WCAG AA) com validação automatizada em `tests/site.test.mjs`.
+  - Implementado menu mobile retrátil com progressão gradual (`html.js-ready`, botão `.nav-toggle`, `aria-expanded`, `Escape` para fechar) em `index.html`, `assinaturas.html`, `news.html`, `style.css` e `main.js`.
+  - Adicionado botão `#news-filter-clear` ("Limpar") e atalho `Escape` no filtro de notícias em `news.html`.

@@ -2,12 +2,12 @@
     --background-color: #202830;
     --secondary-bg-color: #c5c5b2;
     --content-bg-color: #e8e8d9;
-    --link-color: #4b566a;
+    --link-color: #384355;
     --link-hover-color: #0b2545;
     --info-bg-color: #666666;
     --footer-bg-color: #14181c;
     --accent-bg: #2c3440;
-    --button-active-bg: #4b566a;
+    --button-active-bg: #384355;
     --text-light: #ffffff;
     --highlight-color: aqua;
     --gradient-start: #202830;
@@ -87,6 +87,28 @@ body {
 
 #topo > img {
     margin-right: 10px;
+}
+
+.nav-toggle {
+    display: none;
+    background-color: var(--accent-bg);
+    color: var(--text-light);
+    border: 2px solid transparent;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.nav-toggle:hover {
+    background-color: var(--button-active-bg);
+}
+
+.nav-toggle:focus-visible,
+.news-clear-btn:focus-visible {
+    outline: 3px solid var(--highlight-color);
+    outline-offset: 2px;
 }
 
 .nav-list {
@@ -266,6 +288,25 @@ input:focus-visible {
     background-color: var(--text-light);
 }
 
+.news-clear-btn {
+    background-color: var(--button-active-bg);
+    color: var(--text-light);
+    border: 1px solid var(--secondary-bg-color);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.news-clear-btn:hover {
+    background-color: var(--footer-bg-color);
+}
+
+.news-clear-btn[hidden] {
+    display: none;
+}
+
 #news-filter-count {
     font-size: 0.9rem;
 }
@@ -308,6 +349,28 @@ input:focus-visible {
 
     #topo {
         padding: 14px;
+    }
+
+    html.js-ready .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    html.js-ready .nav-list {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 8px;
+    }
+
+    html.js-ready .nav-list.is-open {
+        display: flex;
+    }
+
+    html.js-ready .nav-list li + li::before {
+        content: none;
     }
 
     #topo > img {
