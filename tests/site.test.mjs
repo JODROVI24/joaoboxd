@@ -247,3 +247,116 @@ test('SITE/js/main.js wires mobile nav toggle and news filter clear/Escape contr
   assert.equal(filterInput.focused, true);
   assert.equal(emptyNode.hidden, true);
 });
+
+function readImageDimensions(filePath) {
+  const buf = fs.readFileSync(filePath);
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  }
+  if (buf[0] === 0xff && buf[1] === 0xd8) {
+    let i = 2;
+    while (i < buf.length) {
+      while (buf[i] === 0xff) i += 1;
+      const marker = buf[i];
+      i += 1;
+      if ([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marker)) {
+        return { height: buf.readUInt16BE(i + 3), width: buf.readUInt16BE(i + 5) };
+      }
+      i += buf.readUInt16BE(i);
+    }
+  }
+  throw new Error(`Unsupported image format: ${filePath}`);
+}
+
+test('All HTML pages declare exact intrinsic image dimensions, theme-color, and print styles', () => {
+  for (const page of PAGES) {
+    const html = fs.readFileSync(path.join(SITE_DIR, page.file), 'utf8');
+    assert.match(html, /<meta\s+name="theme-color"\s+content="#202830">/i, `${page.file}: missing theme-color`);
+
+    const imgTags = html.match(/<img\b[^>]*>/gi) || [];
+    assert.ok(imgTags.length > 0, `${page.file}: expected at least one <img>`);
+    for (const tag of imgTags) {
+      const srcMatch = tag.match(/src="(\.\/[^"]+)"/i);
+      const widthMatch = tag.match(/width="(\d+)"/i);
+      const heightMatch = tag.match(/height="(\d+)"/i);
+      assert.ok(srcMatch, `${page.file}: missing local src on ${tag}`);
+      assert.ok(widthMatch && heightMatch, `${page.file}: missing width/height on ${tag}`);
+
+      const dims = readImageDimensions(path.resolve(SITE_DIR, srcMatch[1]));
+      assert.equal(Number(widthMatch[1]), dims.width, `${page.file}: width mismatch for ${srcMatch[1]}`);
+      assert.equal(Number(heightMatch[1]), dims.height, `${page.file}: height mismatch for ${srcMatch[1]}`);
+    }
+  }
+
+  const css = fs.readFileSync(path.join(SITE_DIR, 'css', 'style.css'), 'utf8');
+  assert.match(css, /@media\s+print\s*\{/);
+  assert.match(css, /break-inside:\s*avoid/);
+});
+
+test('SITE/js/main.js closes mobile nav on nav link click and outside click', () => {
+  const jsCode = fs.readFileSync(path.join(SITE_DIR, 'js', 'main.js'), 'utf8');
+  const sandbox = { globalThis: {} };
+  vm.runInNewContext(jsCode, sandbox);
+  const ui = sandbox.globalThis.JoaoboxdUI;
+
+  function makeEl(initial = {}) {
+    const listeners = {};
+    const attrs = { ...(initial.attrs || {}) };
+    const classes = new Set();
+    return {
+      attrs,
+      classList: {
+        add: (c) => classes.add(c),
+        toggle: (c, force) => (force === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : force ? classes.add(c) : classes.delete(c)),
+        contains: (c) => classes.has(c),
+      },
+      contains: initial.contains || (() => false),
+      getAttribute: (k) => (k in attrs ? attrs[k] : null),
+      setAttribute: (k, v) => { attrs[k] = String(v); },
+      addEventListener: (type, fn) => {
+        listeners[type] = listeners[type] || [];
+        listeners[type].push(fn);
+      },
+      dispatch: (type, event = {}) => {
+        for (const fn of listeners[type] || []) fn(event);
+      },
+    };
+  }
+
+  const linkTarget = { tagName: 'A' };
+  const outsideTarget = { tagName: 'MAIN' };
+  const rootEl = makeEl();
+  const toggleBtn = makeEl({
+    attrs: { 'aria-expanded': 'false' },
+    contains: (t) => t === toggleBtn,
+  });
+  const navMenu = makeEl({
+    contains: (t) => t === linkTarget || t === navMenu,
+  });
+  const docListeners = {};
+  const fakeDoc = {
+    documentElement: rootEl,
+    querySelector: (sel) => (sel === '.nav-toggle' ? toggleBtn : null),
+    getElementById: (id) => (id === 'nav-menu' ? navMenu : null),
+    addEventListener: (type, fn) => {
+      docListeners[type] = docListeners[type] || [];
+      docListeners[type].push(fn);
+    },
+  };
+
+  ui.initMobileNav(fakeDoc);
+  // Open then click a nav link
+  toggleBtn.dispatch('click');
+  assert.equal(toggleBtn.getAttribute('aria-expanded'), 'true');
+  navMenu.dispatch('click', { target: linkTarget });
+  assert.equal(toggleBtn.getAttribute('aria-expanded'), 'false');
+  assert.equal(navMenu.classList.contains('is-open'), false);
+
+  // Open then click outside menu/toggle
+  toggleBtn.dispatch('click');
+  for (const fn of docListeners.click || []) fn({ target: linkTarget });
+  assert.equal(toggleBtn.getAttribute('aria-expanded'), 'true');
+  for (const fn of docListeners.click || []) fn({ target: outsideTarget });
+  assert.equal(toggleBtn.getAttribute('aria-expanded'), 'false');
+  assert.equal(navMenu.classList.contains('is-open'), false);
+});

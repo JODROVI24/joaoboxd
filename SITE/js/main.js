@@ -104,6 +104,28 @@
             setOpen(!isOpen);
         });
 
+        menu.addEventListener('click', function (event) {
+            var target = event && event.target;
+            if (target && target.tagName === 'A' && toggle.getAttribute('aria-expanded') === 'true') {
+                setOpen(false);
+            }
+        });
+
+        doc.addEventListener('click', function (event) {
+            if (toggle.getAttribute('aria-expanded') !== 'true') {
+                return;
+            }
+            var target = event && event.target;
+            if (!target) {
+                return;
+            }
+            var insideMenu = typeof menu.contains === 'function' && menu.contains(target);
+            var insideToggle = typeof toggle.contains === 'function' && toggle.contains(target);
+            if (!insideMenu && !insideToggle) {
+                setOpen(false);
+            }
+        });
+
         doc.addEventListener('keydown', function (event) {
             if (event && event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
                 setOpen(false);

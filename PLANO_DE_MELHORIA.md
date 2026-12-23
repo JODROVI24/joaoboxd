@@ -66,3 +66,8 @@ Este documento apresenta uma análise técnica dos arquivos em `SITE/` (`index.h
   - Ajustado `--link-color` / `--button-active-bg` para `#384355`, elevando o contraste sobre `#c5c5b2` para acima de 5,6:1 (WCAG AA) com validação automatizada em `tests/site.test.mjs`.
   - Implementado menu mobile retrátil com progressão gradual (`html.js-ready`, botão `.nav-toggle`, `aria-expanded`, `Escape` para fechar) em `index.html`, `assinaturas.html`, `news.html`, `style.css` e `main.js`.
   - Adicionado botão `#news-filter-clear` ("Limpar") e atalho `Escape` no filtro de notícias em `news.html`.
+- **Rodada 2026-12-23 (CLS Zero, Impressão, Theme Color & Fechamento do Menu)**:
+  - Adicionadas dimensões intrínsecas exatas (`width`/`height`) em todas as tags `<img>` e `<meta name="theme-color" content="#202830">` em `index.html`, `assinaturas.html` e `news.html`.
+  - Adicionado bloco `@media print` em `SITE/css/style.css` ocultando navegação/controles interativos e preservando `break-inside: avoid` nos cards.
+  - Atualizado `SITE/js/main.js` para fechar o menu mobile ao clicar em um link de navegação ou fora do menu/botão.
+  - Expandida a suíte `tests/site.test.mjs` com verificação binária das dimensões PNG/JPEG, `theme-color`, `@media print` e fechamento do menu mobile.

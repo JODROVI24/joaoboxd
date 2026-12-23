@@ -408,3 +408,42 @@ input:focus-visible {
         transform: none;
     }
 }
+
+@media print {
+    body {
+        background: #ffffff;
+        color: #000000;
+    }
+
+    #principal,
+    #conteudo,
+    .info,
+    #rodape {
+        background: #ffffff;
+        color: #000000;
+        box-shadow: none;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 8px 0;
+    }
+
+    .skip-link,
+    .nav-toggle,
+    .nav-list,
+    .billing-toggle,
+    .news-filter-bar {
+        display: none !important;
+    }
+
+    .info a,
+    a {
+        color: #000000;
+        text-decoration: underline;
+    }
+
+    .container {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
