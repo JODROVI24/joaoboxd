@@ -47,6 +47,30 @@
         return dataset.priceAnnual || '';
     }
 
+    var BILLING_STORAGE_KEY = 'joaoboxd:billingCycle';
+
+    function readSavedBillingCycle() {
+        try {
+            if (typeof root.localStorage === 'undefined') {
+                return null;
+            }
+            var saved = root.localStorage.getItem(BILLING_STORAGE_KEY);
+            return saved === 'annual' || saved === 'monthly' ? saved : null;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function saveBillingCycle(cycle) {
+        try {
+            if (typeof root.localStorage !== 'undefined') {
+                root.localStorage.setItem(BILLING_STORAGE_KEY, cycle);
+            }
+        } catch (err) {
+            // Storage may be blocked in private/sandboxed browsing contexts
+        }
+    }
+
     function initBillingToggle(doc) {
         var buttons = doc.querySelectorAll('[data-billing]');
         var priceNodes = doc.querySelectorAll('[data-plan-price]');
@@ -55,29 +79,38 @@
             return;
         }
 
-        function applyCycle(cycle) {
+        function applyCycle(cycle, persist) {
+            var normalized = cycle === 'monthly' ? 'monthly' : 'annual';
             buttons.forEach(function (btn) {
-                var active = btn.getAttribute('data-billing') === cycle;
+                var active = btn.getAttribute('data-billing') === normalized;
                 btn.setAttribute('aria-pressed', active ? 'true' : 'false');
             });
             priceNodes.forEach(function (node) {
-                var text = getPlanPriceText(node.dataset, cycle);
+                var text = getPlanPriceText(node.dataset, normalized);
                 if (text) {
                     node.textContent = text;
                 }
             });
             if (statusNode) {
                 statusNode.textContent =
-                    cycle === 'monthly'
+                    normalized === 'monthly'
                         ? 'Preços exibidos na cobrança mensal.'
                         : 'Preços exibidos na cobrança anual.';
             }
+            if (persist) {
+                saveBillingCycle(normalized);
+            }
+        }
+
+        var initialCycle = readSavedBillingCycle();
+        if (initialCycle) {
+            applyCycle(initialCycle, false);
         }
 
         buttons.forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var cycle = btn.getAttribute('data-billing') || 'annual';
-                applyCycle(cycle);
+                applyCycle(cycle, true);
             });
         });
     }
@@ -136,6 +169,41 @@
         });
     }
 
+    function readInitialSearchParam() {
+        try {
+            if (!root.location || typeof root.location.search !== 'string') {
+                return '';
+            }
+            var params = new URLSearchParams(root.location.search);
+            return params.get('q') || '';
+        } catch (err) {
+            return '';
+        }
+    }
+
+    function syncSearchQueryParam(query) {
+        try {
+            if (!root.history || typeof root.history.replaceState !== 'function' || !root.location) {
+                return;
+            }
+            var params = new URLSearchParams(root.location.search || '');
+            var trimmed = String(query || '').trim();
+            if (trimmed) {
+                params.set('q', trimmed);
+            } else {
+                params.delete('q');
+            }
+            var qs = params.toString();
+            var nextUrl =
+                (root.location.pathname || '') +
+                (qs ? '?' + qs : '') +
+                (root.location.hash || '');
+            root.history.replaceState(null, '', nextUrl);
+        } catch (err) {
+            // Ignore history API restrictions (e.g., file:// origins)
+        }
+    }
+
     function initNewsFilter(doc) {
         var input = doc.getElementById('news-filter');
         if (!input) {
@@ -146,7 +214,7 @@
         var emptyNode = doc.getElementById('news-empty-state');
         var clearBtn = doc.getElementById('news-filter-clear');
 
-        function applyFilter() {
+        function applyFilter(syncUrl) {
             var records = cards.map(function (card) {
                 return { text: card.textContent || '' };
             });
@@ -173,19 +241,30 @@
             if (emptyNode) {
                 emptyNode.hidden = visibleCount > 0;
             }
+            if (syncUrl) {
+                syncSearchQueryParam(input.value);
+            }
         }
 
-        input.addEventListener('input', applyFilter);
+        var initialQuery = readInitialSearchParam();
+        if (initialQuery) {
+            input.value = initialQuery;
+            applyFilter(false);
+        }
+
+        input.addEventListener('input', function () {
+            applyFilter(true);
+        });
         input.addEventListener('keydown', function (event) {
             if (event && event.key === 'Escape' && input.value) {
                 input.value = '';
-                applyFilter();
+                applyFilter(true);
             }
         });
         if (clearBtn) {
             clearBtn.addEventListener('click', function () {
                 input.value = '';
-                applyFilter();
+                applyFilter(true);
                 if (typeof input.focus === 'function') {
                     input.focus();
                 }

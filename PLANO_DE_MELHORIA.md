@@ -71,3 +71,7 @@ Este documento apresenta uma análise técnica dos arquivos em `SITE/` (`index.h
   - Adicionado bloco `@media print` em `SITE/css/style.css` ocultando navegação/controles interativos e preservando `break-inside: avoid` nos cards.
   - Atualizado `SITE/js/main.js` para fechar o menu mobile ao clicar em um link de navegação ou fora do menu/botão.
   - Expandida a suíte `tests/site.test.mjs` com verificação binária das dimensões PNG/JPEG, `theme-color`, `@media print` e fechamento do menu mobile.
+- **Rodada 2026-12-30 (SEO, Decodificação de Imagens e Estado Persistente)**:
+  - Adicionados `<meta property="og:image">`, `fetchpriority="high"` no logotipo do cabeçalho e `decoding="async"` nas imagens `loading="lazy"` em `index.html`, `assinaturas.html` e `news.html`.
+  - Persistência da periodicidade de cobrança (`joaoboxd:billingCycle` em `localStorage` com `try/catch`) em `assinaturas.html` e leitura/sincronização do parâmetro `?q=` via `history.replaceState` no filtro de notícias em `news.html` (`SITE/js/main.js`).
+  - Novos testes em `tests/site.test.mjs` cobrindo metadados/atributos de imagem, persistência de cobrança e sincronização de `?q=`.

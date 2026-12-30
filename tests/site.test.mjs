@@ -360,3 +360,111 @@ test('SITE/js/main.js closes mobile nav on nav link click and outside click', ()
   assert.equal(toggleBtn.getAttribute('aria-expanded'), 'false');
   assert.equal(navMenu.classList.contains('is-open'), false);
 });
+
+test('All HTML pages include og:image, fetchpriority on logo, and async decoding on lazy images', () => {
+  for (const page of PAGES) {
+    const html = fs.readFileSync(path.join(SITE_DIR, page.file), 'utf8');
+    assert.match(html, /<meta\s+property="og:image"\s+content="\.\/image\/letterboxd-removebg-preview\.png">/i, `${page.file}: missing og:image`);
+    assert.match(html, /<img[^>]*letterboxd-removebg-preview\.png[^>]*fetchpriority="high"/i, `${page.file}: logo missing fetchpriority="high"`);
+
+    const lazyImgs = html.match(/<img\b[^>]*loading="lazy"[^>]*>/gi) || [];
+    assert.ok(lazyImgs.length > 0, `${page.file}: expected lazy card images`);
+    for (const tag of lazyImgs) {
+      assert.match(tag, /decoding="async"/i, `${page.file}: lazy image missing decoding="async": ${tag}`);
+    }
+  }
+});
+
+test('SITE/js/main.js persists billing cycle in localStorage and syncs news ?q= query param', () => {
+  const jsCode = fs.readFileSync(path.join(SITE_DIR, 'js', 'main.js'), 'utf8');
+  const storage = new Map();
+  const replacedUrls = [];
+  const sandbox = {
+    URLSearchParams,
+    globalThis: {
+      localStorage: {
+        getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+        setItem: (k, v) => { storage.set(k, String(v)); },
+      },
+      location: {
+        pathname: '/SITE/news.html',
+        search: '?q=cronenberg',
+        hash: '#conteudo',
+      },
+      history: {
+        replaceState: (_state, _title, url) => { replacedUrls.push(url); },
+      },
+    },
+  };
+  vm.runInNewContext(jsCode, sandbox);
+  const ui = sandbox.globalThis.JoaoboxdUI;
+
+  function makeEl(initial = {}) {
+    const listeners = {};
+    const attrs = { ...(initial.attrs || {}) };
+    return {
+      value: initial.value ?? '',
+      hidden: Boolean(initial.hidden),
+      textContent: initial.textContent ?? '',
+      dataset: initial.dataset || {},
+      getAttribute: (k) => (k in attrs ? attrs[k] : null),
+      setAttribute: (k, v) => { attrs[k] = String(v); },
+      addEventListener: (type, fn) => {
+        listeners[type] = listeners[type] || [];
+        listeners[type].push(fn);
+      },
+      dispatch: (type, event = {}) => {
+        for (const fn of listeners[type] || []) fn(event);
+      },
+      focus() {},
+    };
+  }
+
+  // 1. Billing cycle persistence
+  storage.set('joaoboxd:billingCycle', 'monthly');
+  const btnAnnual = makeEl({ attrs: { 'data-billing': 'annual', 'aria-pressed': 'true' } });
+  const btnMonthly = makeEl({ attrs: { 'data-billing': 'monthly', 'aria-pressed': 'false' } });
+  const pricePro = makeEl({ dataset: { priceAnnual: 'R$49/ano', priceMonthly: 'R$5,90/mês' } });
+  const billingStatus = makeEl();
+  const billingDoc = {
+    querySelectorAll: (sel) => (sel === '[data-billing]' ? [btnAnnual, btnMonthly] : [pricePro]),
+    getElementById: (id) => (id === 'billing-status' ? billingStatus : null),
+  };
+  ui.initBillingToggle(billingDoc);
+  assert.equal(btnMonthly.getAttribute('aria-pressed'), 'true');
+  assert.equal(btnAnnual.getAttribute('aria-pressed'), 'false');
+  assert.equal(pricePro.textContent, 'R$5,90/mês');
+  btnAnnual.dispatch('click');
+  assert.equal(storage.get('joaoboxd:billingCycle'), 'annual');
+  assert.equal(pricePro.textContent, 'R$49/ano');
+
+  // 2. News filter reads ?q= and syncs replaceState on input/clear
+  const filterInput = makeEl();
+  const clearBtn = makeEl({ hidden: true });
+  const countNode = makeEl();
+  const emptyNode = makeEl({ hidden: true });
+  const cards = [
+    makeEl({ textContent: 'Double Exposure Sinners' }),
+    makeEl({ textContent: 'David Cronenberg Shrouds' }),
+  ];
+  const newsDoc = {
+    querySelectorAll: (sel) => (sel === '#conteudo .container' ? cards : []),
+    getElementById: (id) => ({
+      'news-filter': filterInput,
+      'news-filter-clear': clearBtn,
+      'news-filter-count': countNode,
+      'news-empty-state': emptyNode,
+    })[id] || null,
+  };
+  ui.initNewsFilter(newsDoc);
+  assert.equal(filterInput.value, 'cronenberg');
+  assert.equal(cards[0].hidden, true);
+  assert.equal(cards[1].hidden, false);
+  assert.equal(countNode.textContent, '1 artigo exibido');
+
+  filterInput.value = 'sinners';
+  filterInput.dispatch('input');
+  assert.equal(replacedUrls.at(-1), '/SITE/news.html?q=sinners#conteudo');
+  clearBtn.dispatch('click');
+  assert.equal(replacedUrls.at(-1), '/SITE/news.html#conteudo');
+});

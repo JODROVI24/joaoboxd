@@ -25,8 +25,8 @@ joaoboxd/
 - **Responsividade e Acessibilidade**: Layout fluido com `max-width`, `box-sizing: border-box`, link de salto (`skip-link`), landmarks semânticos (`<header>`, `<main>`, `<footer>`), um único `<h1>` por página, `aria-current="page"`, navegação semântica em lista (`<ul class="nav-list">`), foco visível (`:focus-visible`) e suporte a `prefers-reduced-motion`.
 - **SEO e Metadados**: Tags `<meta name="description">`, Open Graph (`og:*`) e favicon em todas as páginas.
 - **Interatividade Progressiva (`SITE/js/main.js`)**:
-  - Alternância **Anual / Mensal** nos preços de `assinaturas.html` com anúncio `aria-live`.
-  - Filtro instantâneo de artigos (insensível a acentos e maiúsculas) em `news.html` com contagem dinâmica e estado vazio.
+  - Alternância **Anual / Mensal** nos preços de `assinaturas.html` com anúncio `aria-live` e persistência em `localStorage`.
+  - Filtro instantâneo de artigos (insensível a acentos e maiúsculas) em `news.html` com contagem dinâmica, estado vazio e sincronização via query string `?q=`.
 
 ## Como Executar e Testar
 
